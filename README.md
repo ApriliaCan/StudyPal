@@ -40,7 +40,7 @@ StudyPal/
 1. Clone this repository:
 
    ```bash
-   git clone YOUR_GITHUB_REPOSITORY_URL
+   git clone https://github.com/ApriliaCan/StudyPal.git
    ```
 
 2. Navigate to the project folder:

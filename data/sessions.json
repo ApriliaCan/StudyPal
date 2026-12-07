@@ -1,0 +1,30 @@
+[
+    {
+        "id": "f11a916f-31f2-48a1-8476-6487ef80be56",
+        "duration_minutes": 25,
+        "session_type": "Focus",
+        "task_id": null,
+        "created_at": "2026-12-07T09:48:20"
+    },
+    {
+        "id": "1abd1647-4510-4206-8044-3dc27c5ca3db",
+        "duration_minutes": 10,
+        "session_type": "Focus",
+        "task_id": null,
+        "created_at": "2026-12-07T10:00:04"
+    },
+    {
+        "id": "50e87103-d318-4b67-bfff-35fdcd4b6ebf",
+        "duration_minutes": 10,
+        "session_type": "Break",
+        "task_id": null,
+        "created_at": "2026-12-07T10:00:29"
+    },
+    {
+        "id": "df009d7f-b2ff-4515-901c-767384b4551c",
+        "duration_minutes": 25,
+        "session_type": "Focus",
+        "task_id": null,
+        "created_at": "2026-12-07T10:00:49"
+    }
+]

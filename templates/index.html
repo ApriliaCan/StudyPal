@@ -1,0 +1,250 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyPal | Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-icon">📚</span>
+            <h2>StudyPal</h2>
+        </div>
+
+        <p class="menu-label">MENU</p>
+        <a href="/" class="nav-link active">🏠 Dashboard</a>
+        <a href="/tasks" class="nav-link">📝 My Tasks</a>
+
+        <div class="sidebar-note">
+            <span>💡</span>
+            <p>Small progress is still progress. Keep going!</p>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">YOUR PERSONAL STUDY COMPANION</p>
+                <h1>Welcome to StudyPal! 👋</h1>
+                <p class="subtitle">Make today a productive day.</p>
+            </div>
+            <div class="date-display" id="current-date"></div>
+        </header>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon purple">📖</div>
+                <p>Total Study Sessions</p>
+                <h2 id="total-sessions">0</h2>
+                <span>Focus sessions completed</span>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon blue">⏱️</div>
+                <p>Total Study Time</p>
+                <h2><span id="total-minutes">0</span> min</h2>
+                <span>All-time focus duration</span>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon orange">🔥</div>
+                <p>Today's Study Time</p>
+                <h2><span id="today-minutes">0</span> min</h2>
+                <span>Keep your momentum!</span>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">✅</div>
+                <p>Completed Tasks</p>
+                <h2 id="completed-tasks">0</h2>
+                <span id="pending-tasks">0 pending tasks</span>
+            </div>
+        </section>
+
+        <section class="content-grid">
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">STAY ORGANIZED</p>
+                        <h2>Recent Tasks</h2>
+                    </div>
+                    <a href="/tasks" class="text-link">View all →</a>
+                </div>
+
+                <div id="recent-tasks" class="task-list">
+                    <p class="empty-message">Loading tasks...</p>
+                </div>
+            </div>
+
+            <div class="panel session-panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">TRACK YOUR TIME</p>
+                        <h2>Study Session</h2>
+                    </div>
+                    <span class="session-emoji">⏳</span>
+                </div>
+
+                <form id="session-form">
+                    <label for="duration">Duration (minutes)</label>
+                    <input
+                        type="number"
+                        id="duration"
+                        min="1"
+                        max="1440"
+                        placeholder="Example: 25"
+                        required
+                    >
+
+                    <label for="session-type">Session Type</label>
+                    <select id="session-type">
+                        <option value="Focus">Focus</option>
+                        <option value="Break">Break</option>
+                    </select>
+
+                    <button type="submit" class="primary-button">
+                        Save Study Session
+                    </button>
+                </form>
+
+                <p id="session-message" class="form-message"></p>
+            </div>
+        </section>
+
+        <footer>
+            Made with 💜 by StudyPal
+        </footer>
+    </main>
+
+    <script>
+        document.getElementById("current-date").textContent =
+            new Date().toLocaleDateString("en-US", {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+                year: "numeric"
+            });
+
+        async function loadDashboard() {
+            try {
+                const [statsResponse, tasksResponse] = await Promise.all([
+                    fetch("/api/statistics"),
+                    fetch("/api/tasks")
+                ]);
+
+                if (!statsResponse.ok || !tasksResponse.ok) {
+                    throw new Error("Failed to load dashboard data.");
+                }
+
+                const stats = await statsResponse.json();
+                const tasks = await tasksResponse.json();
+
+                document.getElementById("total-sessions").textContent =
+                    stats.total_sessions;
+
+                document.getElementById("total-minutes").textContent =
+                    stats.total_minutes;
+
+                document.getElementById("today-minutes").textContent =
+                    stats.today_minutes;
+
+                document.getElementById("completed-tasks").textContent =
+                    stats.completed_tasks;
+
+                document.getElementById("pending-tasks").textContent =
+                    stats.pending_tasks + " pending tasks";
+
+                displayRecentTasks(tasks);
+
+            } catch (error) {
+                document.getElementById("recent-tasks").innerHTML =
+                    '<p class="empty-message">Unable to load dashboard data.</p>';
+                console.error(error);
+            }
+        }
+
+        function displayRecentTasks(tasks) {
+            const container = document.getElementById("recent-tasks");
+
+            if (tasks.length === 0) {
+                container.innerHTML =
+                    '<p class="empty-message">No tasks yet. Add your first task!</p>';
+                return;
+            }
+
+            const recentTasks = tasks.slice(-5).reverse();
+
+            container.innerHTML = recentTasks.map(task => `
+                <div class="recent-task">
+                    <div class="task-status">
+                        ${task.completed ? "✅" : "⭕"}
+                    </div>
+                    <div class="recent-task-info">
+                        <strong class="${task.completed ? "completed-text" : ""}">
+                            ${escapeHTML(task.title)}
+                        </strong>
+                        <span>${escapeHTML(task.priority)} priority</span>
+                    </div>
+                    <span class="task-badge ${task.completed ? "done" : "pending"}">
+                        ${task.completed ? "Done" : "Pending"}
+                    </span>
+                </div>
+            `).join("");
+        }
+
+        function escapeHTML(value) {
+            return String(value).replace(/[&<>"']/g, character => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            })[character]);
+        }
+
+        document.getElementById("session-form").addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const duration = Number(document.getElementById("duration").value);
+            const sessionType = document.getElementById("session-type").value;
+            const message = document.getElementById("session-message");
+
+            try {
+                const response = await fetch("/api/sessions", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        duration_minutes: duration,
+                        session_type: sessionType
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || "Unable to save session.");
+                }
+
+                message.textContent = "Session saved successfully! 🎉";
+                message.className = "form-message success";
+
+                document.getElementById("session-form").reset();
+                loadDashboard();
+
+            } catch (error) {
+                message.textContent = error.message;
+                message.className = "form-message error";
+            }
+        });
+
+        loadDashboard();
+    </script>
+
+</body>
+</html>
